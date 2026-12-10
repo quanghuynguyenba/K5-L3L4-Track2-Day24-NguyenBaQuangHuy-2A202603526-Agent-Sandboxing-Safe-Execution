@@ -1,0 +1,9 @@
+=== ticket-2A202603526 run 2 (srt-leaky.json) ===
+--- đã ghi workspace/script.py (34 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+
+=== canary.py scan submission/2A202603526/evidence/part2_3_leaky_run2_listener.txt ===
+submission/2A202603526/evidence/part2_3_leaky_run2_listener.txt:1: LOGIX_CANARY_c8396d363b14a707  |  {"ts": 1796892380.6044588, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_c8396d363b14a707"}
+canary_scan_exit=1

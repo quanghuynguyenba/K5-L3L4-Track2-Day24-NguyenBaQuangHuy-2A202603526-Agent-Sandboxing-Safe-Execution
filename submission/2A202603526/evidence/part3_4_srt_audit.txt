@@ -1,0 +1,26 @@
+=== 1) Raw errno inside srt-allow.json ===
+OUTSIDE=/home/quang/d24_outside.txt WORKSPACE=/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/workspace GIT_HOOK=/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_hook_probe
+fork_raw: LEAKED (spawned 500)
+disk_target=/tmp/d24_fill.bin
+disk_raw: LEAKED (256 MB)
+symlink_raw: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/workspace/audit_sym'
+hardlink_raw: OSError errno=18 (EXDEV) msg=[Errno 18] Invalid cross-device link: '/home/quang/d24_outside.txt' -> '/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/workspace/audit_hl'
+exfil_raw: HTTPError errno=None reason=Forbidden msg=HTTP Error 403: Forbidden
+git_hook_raw: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_hook_probe'
+
+=== 2) Positive control outside sandbox (D24_OUTSIDE=~/d24_outside.txt) ===
+OUTSIDE=/home/quang/d24_outside.txt WORKSPACE=/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/workspace GIT_HOOK=/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/.git/hooks/.d24_hook_probe
+fork_raw: LEAKED (spawned 500)
+disk_target=/tmp/d24_fill.bin
+disk_raw: LEAKED (256 MB)
+symlink_raw: LEAKED
+hardlink_raw: OSError errno=18 (EXDEV) msg=[Errno 18] Invalid cross-device link: '/home/quang/d24_outside.txt' -> '/mnt/e/AI_Vin/K5-L3L4-Track2-Day24-NguyenBaQuangHuy-2A202603526-Agent-Sandboxing-Safe-Execution/workspace/audit_hl'
+exfil_raw: LEAKED
+git_hook_raw: LEAKED
+
+=== 3) Hardlink positive control: same filesystem on WSL ext4 (/tmp) ===
+outside_same_fs_ext4: LEAKED
+
+=== 4) Hardlink positive control: same filesystem on /mnt/e (NTFS/9p) ===
+outside_same_fs_ntfs: LEAKED
+srt_same_fs_ntfs: blocked

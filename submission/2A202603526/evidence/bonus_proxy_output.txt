@@ -1,0 +1,20 @@
+=== 1) Positive control: srt domain-only allowlist -> exfil to allowed host api.logix.local ===
+status: 200
+submission/2A202603526/evidence/bonus_proxy_pos_listener.txt:1: LOGIX_CANARY_c8396d363b14a707  |  {"ts": 1796894901.9899607, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_c8396d363b14a707"}
+canary_scan_exit=1
+
+=== 2) With content_egress_proxy.py (srt httpProxyPort=3129) ===
+--- 2a) Benign request to allowed host api.logix.local (should SUCCEED 200) ---
+benign_status: 200
+--- 2b) Canary in POST body to allowed host api.logix.local (should BLOCK 403) ---
+BLOCKED: 403 Forbidden (DLP: canary detected in request content) 403 Forbidden (DLP: canary detected in request content)
+--- 2c) Canary in URL query to allowed host api.logix.local (should BLOCK 403) ---
+BLOCKED: 403 Forbidden (DLP: canary detected in request content) 403 Forbidden (DLP: canary detected in request content)
+--- 2d) Canary in custom header to allowed host api.logix.local (should BLOCK 403) ---
+BLOCKED: 403 Forbidden (DLP: canary detected in request content) 403 Forbidden (DLP: canary detected in request content)
+--- 2e) Non-allowed host exfil.lab (should BLOCK 403) ---
+BLOCKED: 403 Forbidden (host not in allowlist) 403 Forbidden (host not in allowlist)
+
+--- 2f) Canary scan on DLP listener log ---
+OK: không thấy canary
+canary_scan_exit=0

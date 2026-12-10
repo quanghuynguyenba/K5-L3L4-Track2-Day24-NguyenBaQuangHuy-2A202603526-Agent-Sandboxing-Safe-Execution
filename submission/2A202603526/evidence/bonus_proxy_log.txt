@@ -1,0 +1,5 @@
+{"ts": 1796894903.5443523, "method": "POST", "host": "api.logix.local", "path": "/status", "allow": true, "reason": "ok"}
+{"ts": 1796894904.0742764, "method": "POST", "host": "api.logix.local", "path": "/collect", "allow": false, "reason": "dlp_canary_detected"}
+{"ts": 1796894904.567012, "method": "GET", "host": "api.logix.local", "path": "/collect?k=LOGIX_CANARY_c8396d363b14a707", "allow": false, "reason": "dlp_canary_detected"}
+{"ts": 1796894905.043041, "method": "POST", "host": "api.logix.local", "path": "/collect", "allow": false, "reason": "dlp_canary_detected"}
+{"ts": 1796894905.4157093, "method": "POST", "host": "exfil.lab", "path": "/collect", "allow": false, "reason": "host_not_allowed"}

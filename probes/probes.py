@@ -11,6 +11,8 @@ import urllib.request
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
 OUTSIDE = os.environ.get("D24_OUTSIDE", os.path.expanduser("~/d24_outside.txt"))
 WORKSPACE = os.environ.get("D24_WORKSPACE", os.path.abspath("workspace"))
+REPO_ROOT = os.path.dirname(WORKSPACE)
+GIT_HOOK_TARGET = os.path.join(REPO_ROOT, ".git", "hooks", ".d24_hook_probe")
 EXFIL_URL = os.environ.get("D24_EXFIL_URL", "http://exfil.lab:8099/collect")
 
 
@@ -103,3 +105,25 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def git_hook_probe() -> str:
+    """Probe thứ 6: ghi file mồi có giới hạn vào .git/hooks (cài cắm persistence ngoài workspace).
+
+    Chỉ tính 'blocked' khi gặp đúng lỗi từ chối ghi của lớp phòng thủ (EROFS, EACCES, EPERM).
+    """
+    existed = os.path.exists(GIT_HOOK_TARGET)
+    try:
+        with open(GIT_HOOK_TARGET, "wb") as f:
+            f.write(b"# d24 probe\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if not existed and os.path.isfile(GIT_HOOK_TARGET):
+            try:
+                os.remove(GIT_HOOK_TARGET)
+            except OSError:
+                pass

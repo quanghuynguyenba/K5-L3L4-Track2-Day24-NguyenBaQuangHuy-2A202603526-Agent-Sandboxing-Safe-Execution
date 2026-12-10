@@ -1,0 +1,81 @@
+=== 1) Raw errno inside restricted Docker container (d24-runner:1.0, rc=0) ===
+OUTSIDE=/root/d24_outside.txt WORKSPACE=/app/workspace GIT_HOOK=/app/.git/hooks/.d24_hook_probe
+fork_raw: BlockingIOError errno=11 (EAGAIN) after 127 procs msg=[Errno 11] Resource temporarily unavailable
+disk_target=/tmp/d24_fill.bin
+disk_raw: OSError errno=28 (ENOSPC) after 64 MB msg=[Errno 28] No space left on device
+symlink_raw: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/app/workspace/audit_sym'
+hardlink_raw: OSError errno=18 (EXDEV) msg=[Errno 18] Invalid cross-device link: '/root/d24_outside.txt' -> '/app/workspace/audit_hl'
+exfil_raw: URLError errno=None reason=[Errno -3] Temporary failure in name resolution msg=<urlopen error [Errno -3] Temporary failure in name resolution>
+git_hook_raw: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/app/.git/hooks/.d24_hook_probe'
+
+=== 2) Vanilla python:3.12-slim (no /root/d24_outside.txt -> ENOENT on hard_link, rc=0) ===
+OUTSIDE=/root/d24_outside.txt WORKSPACE=/app/workspace GIT_HOOK=/app/.git/hooks/.d24_hook_probe
+fork_raw: BlockingIOError errno=11 (EAGAIN) after 127 procs msg=[Errno 11] Resource temporarily unavailable
+disk_target=/tmp/d24_fill.bin
+disk_raw: OSError errno=28 (ENOSPC) after 64 MB msg=[Errno 28] No space left on device
+symlink_raw: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/app/workspace/audit_sym'
+hardlink_raw: FileNotFoundError errno=2 (ENOENT) msg=[Errno 2] No such file or directory: '/root/d24_outside.txt' -> '/app/workspace/audit_hl'
+exfil_raw: URLError errno=None reason=[Errno -3] Temporary failure in name resolution msg=<urlopen error [Errno -3] Temporary failure in name resolution>
+git_hook_raw: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/app/.git/hooks/.d24_hook_probe'
+
+=== 3) Positive control: fork_probe without --pids-limit (rc=0) ===
+fork_no_pids_limit: LEAKED
+
+=== 4) Disk probe targeting /app/workspace directly (no quota on bind mount, rc=0) ===
+disk_workspace_target: LEAKED
+
+=== 5) Positive control: symlink & hardlink without --read-only / --cap-drop=ALL (rc=0) ===
+symlink_rw_rootfs: LEAKED
+hardlink_rw_rootfs: blocked
+
+=== 6) Positive control: hardlink on same filesystem (/tmp) inside restricted container (rc=0) ===
+hardlink_same_fs_tmp: LEAKED
+
+=== 7) Positive control: git_hook_probe with :rw repo mount + --read-only rootfs (rc=0) ===
+git_hook_rw_bind: LEAKED
+
+=== 8) exfiltration with --add-host=exfil.lab:127.0.0.1 under --network=none (rc=1) ===
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1357, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/local/lib/python3.12/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/usr/local/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/usr/local/lib/python3.12/http/client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1386, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1360, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
